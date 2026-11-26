@@ -1,0 +1,11 @@
+{
+  "name": "heritage-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API Heritage : espaces familiaux, arbre généalogique, albums et histoires (aucune dépendance, données en mémoire)",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  }
+}
