@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/accueil' },
   { path: '/login', component: () => import('@/views/LoginPage.vue') },
   { path: '/accueil', component: () => import('@/views/AccueilPage.vue'), meta: { protegee: true } },
+  { path: '/profil', component: () => import('@/views/ProfilPage.vue'), meta: { protegee: true } },
 ];
 
 const router = createRouter({

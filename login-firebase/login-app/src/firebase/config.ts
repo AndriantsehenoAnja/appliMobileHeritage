@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 // Les valeurs viennent du fichier .env (voir .env.example)
 const firebaseConfig = {
@@ -15,3 +16,4 @@ export const firebaseConfigure = Boolean(firebaseConfig.apiKey && firebaseConfig
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
