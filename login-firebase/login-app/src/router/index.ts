@@ -1,12 +1,23 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import TabsPage from '@/views/TabsPage.vue';
 import { useAuth } from '@/composables/useAuth';
 
 const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/accueil' },
+  { path: '/', redirect: '/tabs/famille' },
   { path: '/login', component: () => import('@/views/LoginPage.vue') },
-  { path: '/accueil', component: () => import('@/views/AccueilPage.vue'), meta: { protegee: true } },
-  { path: '/profil', component: () => import('@/views/ProfilPage.vue'), meta: { protegee: true } },
+  {
+    path: '/tabs/',
+    component: TabsPage,
+    meta: { protegee: true },
+    children: [
+      { path: '', redirect: '/tabs/famille' },
+      { path: 'profil', component: () => import('@/views/ProfilPage.vue') },
+      { path: 'famille', component: () => import('@/views/FamillePage.vue') },
+      { path: 'personnes', component: () => import('@/views/PersonnesPage.vue') },
+      { path: 'invitations', component: () => import('@/views/InvitationsPage.vue') },
+    ],
+  },
 ];
 
 const router = createRouter({
@@ -18,8 +29,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const { utilisateur, pret } = useAuth();
   await pret;
-  if (to.meta.protegee && !utilisateur.value) return '/login';
-  if (to.path === '/login' && utilisateur.value) return '/accueil';
+  if (to.matched.some((r) => r.meta.protegee) && !utilisateur.value) return '/login';
+  if (to.path === '/login' && utilisateur.value) return '/tabs/famille';
 });
 
 export default router;

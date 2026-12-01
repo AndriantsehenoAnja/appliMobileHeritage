@@ -2,10 +2,7 @@
   <ion-page>
     <ion-header>
       <ion-toolbar color="primary">
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/accueil" text="" />
-        </ion-buttons>
-        <ion-title>Mes informations</ion-title>
+        <ion-title>Mon profil</ion-title>
       </ion-toolbar>
     </ion-header>
 
@@ -40,10 +37,12 @@
             <span v-else>Enregistrer</span>
           </ion-button>
         </form>
-      </div>
 
-      <ion-toast :is-open="toast.ouvert" :message="toast.message" :color="toast.couleur" :duration="3000"
-        position="top" @didDismiss="toast.ouvert = false" />
+        <ion-button expand="block" fill="outline" color="medium" class="ion-margin-top" @click="quitter">
+          <ion-icon slot="start" :icon="logOutOutline" />
+          Se déconnecter
+        </ion-button>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -52,27 +51,23 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-  IonAvatar, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon,
-  IonInput, IonPage, IonSpinner, IonTitle, IonToast, IonToolbar, onIonViewWillEnter,
+  IonAvatar, IonButton, IonContent, IonHeader, IonIcon, IonInput, IonPage, IonSpinner, IonTitle,
+  IonToolbar, onIonViewWillEnter,
 } from '@ionic/vue';
-import { personOutline } from 'ionicons/icons';
+import { logOutOutline, personOutline } from 'ionicons/icons';
 import { useAuth } from '@/composables/useAuth';
+import { synchroniserNom } from '@/services/familles';
 import { enregistrerProfil, lireProfil, reduireImage, type Profil } from '@/services/profil';
+import { notifier } from '@/utils/ui';
 
 const router = useRouter();
-const { utilisateur } = useAuth();
+const { utilisateur, deconnexion } = useAuth();
 
 const profil = reactive<Profil>({ first_name: '', last_name: '', email: '', profile_photo: null });
 const chargement = ref(true);
 const enCours = ref(false);
 const inputFichier = ref<HTMLInputElement | null>(null);
-const toast = reactive({ ouvert: false, message: '', couleur: 'danger' });
 
-function notifier(message: string, couleur = 'danger') {
-  Object.assign(toast, { ouvert: true, message, couleur });
-}
-
-// Recharge les données à chaque affichage de la page
 onIonViewWillEnter(async () => {
   const u = utilisateur.value;
   if (!u) return;
@@ -82,7 +77,7 @@ onIonViewWillEnter(async () => {
     Object.assign(profil, existant ?? { first_name: '', last_name: '', profile_photo: null });
     profil.email = u.email ?? '';
   } catch {
-    notifier('Impossible de charger votre profil.');
+    await notifier('Impossible de charger votre profil.');
   } finally {
     chargement.value = false;
   }
@@ -100,7 +95,7 @@ async function photoChoisie(e: Event) {
   try {
     profil.profile_photo = await reduireImage(fichier);
   } catch {
-    notifier("Cette image n'a pas pu être lue.");
+    await notifier("Cette image n'a pas pu être lue.");
   }
 }
 
@@ -110,7 +105,7 @@ async function enregistrer() {
   const prenom = profil.first_name.trim();
   const nom = profil.last_name.trim();
   if (!prenom || !nom) {
-    notifier('Le prénom et le nom sont obligatoires.');
+    await notifier('Le prénom et le nom sont obligatoires.');
     return;
   }
   enCours.value = true;
@@ -121,13 +116,19 @@ async function enregistrer() {
       email: u.email ?? '',
       profile_photo: profil.profile_photo,
     });
-    notifier('Informations enregistrées.', 'success');
-    setTimeout(() => router.replace('/accueil'), 600);
+    // Met à jour le nom affiché dans les espaces familiaux (sans bloquer si ça échoue)
+    synchroniserNom(u.uid, { first_name: prenom, last_name: nom }).catch(() => undefined);
+    await notifier('Informations enregistrées.', 'success');
   } catch {
-    notifier("Échec de l'enregistrement. Vérifiez les règles Firestore et votre connexion.");
+    await notifier("Échec de l'enregistrement. Vérifiez les règles Firestore et votre connexion.");
   } finally {
     enCours.value = false;
   }
+}
+
+async function quitter() {
+  await deconnexion();
+  await router.replace('/login');
 }
 </script>
 
@@ -135,8 +136,7 @@ async function enregistrer() {
 .conteneur { max-width: 420px; margin: 0 auto; }
 .photo { margin: 8px 0 24px; }
 .avatar { width: 112px; height: 112px; margin: 0 auto 8px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--ion-color-light); }
+  display: flex; align-items: center; justify-content: center; background: var(--ion-color-light); }
 .avatar-vide { font-size: 56px; color: var(--ion-color-medium); }
 .champ { margin-bottom: 16px; }
 .spinner { display: block; margin: 40px auto; }

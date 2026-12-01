@@ -99,7 +99,7 @@ async function valider() {
   try {
     if (modeInscription.value) await inscription(mail, motDePasse.value);
     else await connexion(mail, motDePasse.value);
-    await router.replace(modeInscription.value ? '/profil' : '/accueil');
+    await router.replace(modeInscription.value ? '/tabs/profil' : '/tabs/famille');
   } catch (e) {
     notifier(messageErreur(e));
   } finally {
