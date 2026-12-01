@@ -80,13 +80,32 @@ export interface Personne {
   created_by: string | null;
 }
 
+export type TypeRelation = 'parent' | 'spouse';
+
+/** parent : person_id est le parent de related_person_id. spouse : conjoints (person_id < related_person_id). */
+export interface Relation {
+  id: string;
+  family_id: string;
+  person_id: string;
+  related_person_id: string;
+  relationship_type: TypeRelation;
+  created_by: string;
+}
+
 export type DonneesPersonne = Omit<Personne, 'id' | 'family_id' | 'created_by'>;
+
+/** Résultat du formulaire « Nouvelle personne » : les liens sont créés après la personne (a/b vides = la nouvelle personne). */
+export interface ResultatPersonne {
+  donnees: DonneesPersonne;
+  liens: { type: TypeRelation; a: string; b: string }[];
+}
 
 /* ---------- Permissions (doivent rester identiques à firestore.rules) ---------- */
 const rang = (r: Role | null | undefined) => (r ? RANG[r] : 0);
 
 export const peut = {
   ajouterPersonne: (r: Role | null) => rang(r) >= RANG.contributor,
+  gererRelations: (r: Role | null) => rang(r) >= RANG.contributor,
   modifierPersonne: (r: Role | null, creePar: string | null, uid: string) =>
     rang(r) >= RANG.editor || (r === 'contributor' && creePar === uid),
   gererFamille: (r: Role | null) => rang(r) >= RANG.admin,

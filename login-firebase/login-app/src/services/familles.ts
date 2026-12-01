@@ -72,13 +72,15 @@ async function supprimerParLots(refs: DocumentReference[]) {
 /** Firestore ne supprime pas en cascade : on efface tout à la main (réservé au propriétaire). */
 export async function supprimerFamille(familyId: string, uid: string): Promise<void> {
   const parFamille = (nom: string) => getDocs(query(collection(db, nom), where('family_id', '==', familyId)));
-  const [personnes, invitations, membres] = await Promise.all([
+  const [personnes, relations, invitations, membres] = await Promise.all([
     parFamille('persons'),
+    parFamille('person_relationships'),
     parFamille('family_invitations'),
     parFamille('family_members'),
   ]);
   const moi = idMembre(familyId, uid);
   await supprimerParLots([
+    ...relations.docs.map((d) => d.ref),
     ...personnes.docs.map((d) => d.ref),
     ...invitations.docs.map((d) => d.ref),
     ...membres.docs.filter((d) => d.id !== moi).map((d) => d.ref),

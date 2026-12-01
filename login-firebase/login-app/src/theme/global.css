@@ -1,0 +1,97 @@
+/* Style global moderne : surfaces blanches, coins arrondis, ombres douces. */
+
+html, body { background: #fff; }
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -0.01em; color: var(--ion-text-color); }
+
+/* ---------- En-têtes : blancs, titre en couleur d'accent ---------- */
+ion-header::after { display: none; }
+ion-toolbar {
+  --background: #fff;
+  --color: var(--ion-text-color);
+  --border-color: var(--ion-border-color);
+  --border-width: 0 0 1px 0;
+}
+ion-toolbar ion-title { font-weight: 700; color: var(--ion-color-primary); letter-spacing: -0.01em; }
+ion-searchbar { --background: var(--ion-color-light); --border-radius: 999px; --box-shadow: none; padding-bottom: 8px; }
+ion-segment { --background: var(--ion-color-light); border-radius: 999px; }
+ion-segment-button { --border-radius: 999px; --indicator-color: #fff; --color-checked: var(--ion-color-primary);
+  text-transform: none; font-weight: 600; min-height: 36px; }
+ion-toolbar ion-segment { margin: 4px 16px 8px; width: calc(100% - 32px); }
+
+/* ---------- Barre d'onglets ---------- */
+ion-tab-bar {
+  --background: #fff;
+  --border: 1px solid var(--ion-border-color);
+  --color: #8a90a6;
+  --color-selected: var(--ion-color-primary);
+  padding-top: 4px;
+}
+ion-tab-button { font-weight: 600; font-size: 0.7rem; }
+ion-tab-button ion-icon { font-size: 24px; }
+ion-badge { border-radius: 999px; font-weight: 700; }
+
+/* ---------- Boutons ---------- */
+ion-button {
+  --border-radius: var(--app-rayon-champ);
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+ion-button[expand="block"] { height: 48px; font-size: 1rem; }
+ion-button[fill="outline"] { --border-width: 1.5px; }
+ion-button.button-solid[color="primary"],
+ion-button.button-solid:not([color]) { --box-shadow: 0 6px 16px rgba(34, 46, 118, 0.22); }
+ion-fab-button { --background: var(--ion-color-primary); --box-shadow: var(--app-ombre-forte); --border-radius: 18px; }
+
+/* ---------- Champs de saisie ---------- */
+ion-input, ion-textarea, ion-select {
+  --border-radius: var(--app-rayon-champ);
+  --border-color: #dfe3ee;
+  --highlight-color-focused: var(--ion-color-primary);
+  --background: #fff;
+  min-height: 56px;
+}
+ion-textarea { min-height: 0; }
+
+/* ---------- Cartes et listes ---------- */
+ion-card {
+  margin: 12px 0;
+  border-radius: var(--app-rayon);
+  border: 1px solid var(--ion-border-color);
+  box-shadow: var(--app-ombre);
+}
+ion-card-title { font-weight: 700; color: var(--ion-text-color); }
+ion-card-subtitle { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ion-color-primary); }
+
+ion-list { background: transparent; }
+ion-list.list-inset {
+  margin: 12px 0;
+  border-radius: var(--app-rayon);
+  border: 1px solid var(--ion-border-color);
+  box-shadow: var(--app-ombre);
+  overflow: hidden;
+}
+ion-list-header { font-weight: 700; color: var(--ion-text-color); text-transform: none; letter-spacing: 0; }
+ion-item { --border-color: var(--ion-border-color); --background-hover: var(--ion-color-light); }
+ion-item h2, ion-item h3 { font-weight: 600; color: var(--ion-text-color); }
+ion-avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--ion-border-color); }
+
+ion-chip {
+  --background: rgba(var(--ion-color-primary-rgb), 0.08);
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+/* ---------- Fenêtres, alertes, toasts ---------- */
+ion-modal { --background: #fff; }
+ion-alert { --background: #fff; --border-radius: var(--app-rayon); }
+.alerte-danger { color: var(--ion-color-danger) !important; font-weight: 700; }
+ion-toast { --border-radius: var(--app-rayon-champ); --box-shadow: var(--app-ombre-forte); }
+ion-popover { --box-shadow: var(--app-ombre-forte); --background: #fff; }
+
+/* ---------- Divers ---------- */
+ion-spinner { color: var(--ion-color-primary); }
+ion-refresher-content { --color: var(--ion-color-primary); }
+::selection { background: rgba(var(--ion-color-primary-rgb), 0.18); }

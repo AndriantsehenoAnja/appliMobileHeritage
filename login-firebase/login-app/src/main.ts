@@ -11,9 +11,10 @@ import '@ionic/vue/css/padding.css';
 import '@ionic/vue/css/text-alignment.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
-import '@ionic/vue/css/palettes/dark.system.css';
+// Thème clair uniquement (base blanche) : la palette sombre automatique n'est plus importée
 
 import './theme/variables.css';
+import './theme/global.css';
 
 const app = createApp(App).use(IonicVue).use(router);
 

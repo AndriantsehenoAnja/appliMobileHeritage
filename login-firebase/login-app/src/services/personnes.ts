@@ -1,5 +1,5 @@
 import {
-  addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, updateDoc, where,
+  addDoc, collection, doc, getDocs, query, serverTimestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import type { DonneesPersonne, Personne } from '@/types/famille';
@@ -27,20 +27,25 @@ export async function listerPersonnes(familyId: string): Promise<Personne[]> {
     .sort((a, b) => a.last_name.localeCompare(b.last_name) || a.first_name.localeCompare(b.first_name));
 }
 
-export async function creerPersonne(familyId: string, uid: string, d: DonneesPersonne): Promise<void> {
-  await addDoc(collection(db, 'persons'), {
+export async function creerPersonne(familyId: string, uid: string, d: DonneesPersonne): Promise<string> {
+  const ref = await addDoc(collection(db, 'persons'), {
     ...d,
     family_id: familyId,
     created_by: uid,
     created_at: serverTimestamp(),
     updated_at: serverTimestamp(),
   });
+  return ref.id;
 }
 
 export async function modifierPersonne(id: string, d: DonneesPersonne): Promise<void> {
   await updateDoc(doc(db, 'persons', id), { ...d, updated_at: serverTimestamp() });
 }
 
-export async function supprimerPersonne(id: string): Promise<void> {
-  await deleteDoc(doc(db, 'persons', id));
+/** Supprime la personne et, dans le même lot, les relations qui la concernent. */
+export async function supprimerPersonne(id: string, idsRelations: string[] = []): Promise<void> {
+  const lot = writeBatch(db);
+  idsRelations.forEach((r) => lot.delete(doc(db, 'person_relationships', r)));
+  lot.delete(doc(db, 'persons', id));
+  await lot.commit();
 }

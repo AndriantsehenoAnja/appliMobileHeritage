@@ -3,6 +3,7 @@
     <ion-content class="ion-padding">
       <div class="conteneur">
         <div class="entete ion-text-center">
+          <h2>Heritage Familial</h2>
           <ion-icon :icon="lockClosedOutline" class="logo" color="primary" />
           <h1>{{ modeInscription ? 'Créer un compte' : 'Connexion' }}</h1>
           <p>{{ modeInscription ? 'Inscrivez-vous avec votre e-mail.' : 'Connectez-vous pour continuer.' }}</p>
@@ -41,9 +42,9 @@
           </ion-button>
         </form>
 
-        <ion-button v-if="!modeInscription" fill="clear" size="small" expand="block" @click="motDePasseOublie">
+        <!-- <ion-button v-if="!modeInscription" fill="clear" size="small" expand="block" @click="motDePasseOublie">
           Mot de passe oublié ?
-        </ion-button>
+        </ion-button> -->
         <ion-button fill="clear" expand="block" @click="basculerMode">
           {{ modeInscription ? 'Déjà un compte ? Se connecter' : "Pas de compte ? S'inscrire" }}
         </ion-button>
@@ -107,19 +108,19 @@ async function valider() {
   }
 }
 
-async function motDePasseOublie() {
-  const mail = email.value.trim();
-  if (!mail) {
-    notifier("Saisissez d'abord votre e-mail.");
-    return;
-  }
-  try {
-    await reinitialiserMdp(mail);
-    notifier('E-mail de réinitialisation envoyé.', 'success');
-  } catch (e) {
-    notifier(messageErreur(e));
-  }
-}
+// async function motDePasseOublie() {
+//   const mail = email.value.trim();
+//   if (!mail) {
+//     notifier("Saisissez d'abord votre e-mail.");
+//     return;
+//   }
+//   try {
+//     await reinitialiserMdp(mail);
+//     notifier('E-mail de réinitialisation envoyé.', 'success');
+//   } catch (e) {
+//     notifier(messageErreur(e));
+//   }
+// }
 </script>
 
 <style scoped>
@@ -132,8 +133,9 @@ async function motDePasseOublie() {
   justify-content: center;
 }
 .entete { margin-bottom: 24px; }
-.logo { font-size: 56px; }
-h1 { margin: 8px 0 4px; font-weight: 700; }
+.logo { font-size: 40px; padding: 20px; border-radius: 28px; margin-bottom: 4px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08); }
+h1 { margin: 12px 0 4px; font-size: 1.75rem; font-weight: 800; }
 p { margin: 0; color: var(--ion-color-medium); }
 .champ { margin-bottom: 16px; }
 .alerte { display: block; margin-bottom: 16px; }
