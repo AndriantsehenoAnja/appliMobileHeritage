@@ -13,17 +13,16 @@
 
   <ion-content class="ion-padding">
     <div class="ion-text-center">
-      <ion-avatar class="avatar" @click="!lectureSeule && inputFichier?.click()">
+      <ion-avatar class="avatar" @click="!lectureSeule && choisirPhoto()">
         <img v-if="f.profile_photo" :src="f.profile_photo" alt="Photo" />
         <ion-icon v-else :icon="personOutline" class="avatar-vide" />
       </ion-avatar>
       <template v-if="!lectureSeule">
-        <ion-button fill="clear" size="small" @click="inputFichier?.click()">
+        <ion-button fill="clear" size="small" @click="choisirPhoto">
           {{ f.profile_photo ? 'Changer la photo' : 'Ajouter une photo' }}
         </ion-button>
         <ion-button v-if="f.profile_photo" fill="clear" size="small" color="medium" @click="f.profile_photo = null">Retirer</ion-button>
       </template>
-      <input ref="inputFichier" type="file" accept="image/*" hidden @change="choisirPhoto" />
     </div>
 
     <ion-input v-model="f.first_name" label="Prénom" label-placement="floating" fill="outline"
@@ -81,7 +80,7 @@ import {
   IonLabel, IonNote, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToolbar, modalController,
 } from '@ionic/vue';
 import { addOutline, closeCircle, personOutline, trashOutline } from 'ionicons/icons';
-import { reduireImage } from '@/utils/image';
+import { choisirImage } from '@/utils/photo';
 import { ancetres, anneesVie, descendants, indexer, nomComplet } from '@/utils/arbre';
 import { ajouterRelation, listerRelations, supprimerRelation } from '@/services/relations';
 import { confirmer, notifier } from '@/utils/ui';
@@ -221,18 +220,9 @@ const f = reactive({
   profile_photo: props.personne?.profile_photo ?? (null as string | null),
 });
 const erreur = ref('');
-const inputFichier = ref<HTMLInputElement | null>(null);
-
-async function choisirPhoto(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const fichier = input.files?.[0];
-  input.value = '';
-  if (!fichier) return;
-  try {
-    f.profile_photo = await reduireImage(fichier, 256, 256, 0.8);
-  } catch {
-    erreur.value = "Cette image n'a pas pu être lue.";
-  }
+async function choisirPhoto() {
+  const img = await choisirImage({ largeur: 256, hauteur: 256 });
+  if (img) f.profile_photo = img;
 }
 
 const ouNull = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);

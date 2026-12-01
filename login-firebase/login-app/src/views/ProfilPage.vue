@@ -19,7 +19,6 @@
           <ion-button v-if="profil.profile_photo" fill="clear" size="small" color="medium" @click="profil.profile_photo = null">
             Retirer
           </ion-button>
-          <input ref="inputFichier" type="file" accept="image/*" hidden @change="photoChoisie" />
         </div>
 
         <ion-spinner v-if="chargement" name="dots" class="spinner" />
@@ -57,7 +56,8 @@ import {
 import { logOutOutline, personOutline } from 'ionicons/icons';
 import { useAuth } from '@/composables/useAuth';
 import { synchroniserNom } from '@/services/familles';
-import { enregistrerProfil, lireProfil, reduireImage, type Profil } from '@/services/profil';
+import { enregistrerProfil, lireProfil, type Profil } from '@/services/profil';
+import { choisirImage } from '@/utils/photo';
 import { notifier } from '@/utils/ui';
 
 const router = useRouter();
@@ -66,7 +66,6 @@ const { utilisateur, deconnexion } = useAuth();
 const profil = reactive<Profil>({ first_name: '', last_name: '', email: '', profile_photo: null });
 const chargement = ref(true);
 const enCours = ref(false);
-const inputFichier = ref<HTMLInputElement | null>(null);
 
 onIonViewWillEnter(async () => {
   const u = utilisateur.value;
@@ -83,20 +82,9 @@ onIonViewWillEnter(async () => {
   }
 });
 
-function choisirPhoto() {
-  inputFichier.value?.click();
-}
-
-async function photoChoisie(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const fichier = input.files?.[0];
-  input.value = '';
-  if (!fichier) return;
-  try {
-    profil.profile_photo = await reduireImage(fichier);
-  } catch {
-    await notifier("Cette image n'a pas pu être lue.");
-  }
+async function choisirPhoto() {
+  const img = await choisirImage({ largeur: 256, hauteur: 256, avant: true });
+  if (img) profil.profile_photo = img;
 }
 
 async function enregistrer() {
